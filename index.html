@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Web Player Clone</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Custom Spotify-like Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3); 
+            border: 3px solid #121212;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5); 
+        }
+        
+        /* Smooth image rendering */
+        img {
+            -webkit-user-drag: none;
+        }
+    </style>
+</head>
+<body class="bg-black text-gray-300 font-sans h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Level flex container -->
+    <div class="flex-1 flex overflow-hidden h-full pb-[90px]">
+        
+        <!-- Sidebar Navigation -->
+        <div class="w-64 bg-black p-4 flex flex-col gap-6 hidden md:flex shrink-0">
+            <div class="text-white flex items-center gap-2 px-2 mt-2 cursor-pointer" onclick="goHome()">
+                <i class="fab fa-spotify text-3xl"></i>
+                <span class="text-xl font-bold tracking-tight">Spotify</span>
+            </div>
+            
+            <div class="flex flex-col gap-4 font-semibold mt-2">
+                <div class="flex items-center gap-4 text-white hover:text-white cursor-pointer px-2 transition" onclick="goHome()">
+                    <i class="fas fa-home text-xl"></i> Home
+                </div>
+                <div class="flex items-center gap-4 text-gray-400 hover:text-white cursor-pointer px-2 transition" onclick="document.getElementById('search-input').focus()">
+                    <i class="fas fa-search text-xl"></i> Search
+                </div>
+                <div class="flex items-center gap-4 text-gray-400 hover:text-white cursor-pointer px-2 transition">
+                    <i class="fas fa-book text-xl"></i> Your Library
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-4 mt-4 font-semibold border-b border-gray-800 pb-4">
+                <div class="flex items-center gap-4 text-gray-400 hover:text-white cursor-pointer px-2 transition">
+                    <div class="bg-gray-400 text-black flex items-center justify-center w-6 h-6 rounded-sm">
+                        <i class="fas fa-plus text-sm"></i>
+                    </div>
+                    Create Playlist
+                </div>
+                <div class="flex items-center gap-4 text-gray-400 hover:text-white cursor-pointer px-2 transition">
+                    <div class="bg-gradient-to-br from-indigo-600 to-blue-400 text-white flex items-center justify-center w-6 h-6 rounded-sm">
+                        <i class="fas fa-heart text-xs"></i>
+                    </div>
+                    Liked Songs
+                </div>
+            </div>
+
+            <!-- Mock Playlists -->
+            <div class="flex-1 overflow-y-auto flex flex-col gap-3 text-sm text-gray-400 font-medium pb-4">
+                <div class="hover:text-white cursor-pointer px-2 truncate transition">Top 50 - Global</div>
+                <div class="hover:text-white cursor-pointer px-2 truncate transition">Discover Weekly</div>
+                <div class="hover:text-white cursor-pointer px-2 truncate transition">RapCaviar</div>
+                <div class="hover:text-white cursor-pointer px-2 truncate transition">Today's Top Hits</div>
+                <div class="hover:text-white cursor-pointer px-2 truncate transition">Chill Vibes</div>
+                <div class="hover:text-white cursor-pointer px-2 truncate transition">Coding Mix</div>
+                <div class="hover:text-white cursor-pointer px-2 truncate transition">Focus Flow</div>
+                <div class="hover:text-white cursor-pointer px-2 truncate transition">Lo-Fi Beats</div>
+            </div>
+        </div>
+
+        <!-- Main Content View -->
+        <div class="flex-1 flex flex-col bg-[#121212] md:rounded-lg md:my-2 md:mr-2 overflow-hidden relative">
+            
+            <!-- Sticky Top Header -->
+            <div class="h-16 flex items-center justify-between px-6 sticky top-0 z-20 transition-colors duration-300" id="top-header" style="background-color: rgba(18, 18, 18, 0);">
+                <div class="flex items-center gap-4">
+                    <div class="flex gap-2 hidden md:flex">
+                        <button class="bg-black/60 rounded-full w-8 h-8 flex items-center justify-center text-white/70 hover:text-white" title="Go back">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="bg-black/60 rounded-full w-8 h-8 flex items-center justify-center text-white/70 hover:text-white" title="Go forward">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Search Bar -->
+                    <div class="relative group">
+                        <i class="fas fa-search absolute left-3 top-2.5 text-gray-400"></i>
+                        <input type="text" id="search-input" placeholder="What do you want to listen to?" 
+                            class="bg-[#242424] text-white text-sm rounded-full w-64 md:w-80 py-2 pl-10 pr-4 outline-none border border-transparent focus:border-white/20 transition hover:bg-[#2a2a2a] placeholder-gray-400 font-medium">
+                    </div>
+                </div>
+
+                <!-- Right Profile / CTA -->
+                <div class="flex items-center gap-4">
+                    <button class="text-gray-400 hover:text-white font-semibold text-sm hidden lg:block transition hover:scale-105">Premium</button>
+                    <button class="text-gray-400 hover:text-white font-semibold text-sm hidden lg:block transition hover:scale-105 border-r border-gray-600 pr-4">Support</button>
+                    <button class="bg-black text-white font-semibold text-sm px-4 py-1.5 rounded-full hover:scale-105 transition border border-gray-600 hidden sm:block">Log in</button>
+                    <button class="bg-white text-black font-semibold text-sm px-4 py-1.5 rounded-full hover:scale-105 transition">Sign up</button>
+                </div>
+            </div>
+
+            <!-- Scrollable Content Area -->
+            <div class="flex-1 overflow-y-auto" id="main-scroll">
+                
+                <!-- Dynamic Background Gradient -->
+                <div class="bg-gradient-to-b from-indigo-900/60 to-[#121212] h-80 absolute top-0 left-0 right-0 pointer-events-none z-0 transition-all duration-1000" id="bg-gradient"></div>
+                
+                <div class="p-4 md:p-6 pt-2 relative z-10">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-6" id="list-title">Trending Now</h2>
+                    
+                    <!-- Tracklist Header -->
+                    <div class="w-full text-left text-gray-400 text-sm border-b border-[#2a2a2a] pb-2 flex items-center px-4 mb-2 sticky top-[64px] bg-[#121212]/95 backdrop-blur-sm z-10 hidden sm:flex">
+                        <div class="w-10 text-center font-semibold text-base">#</div>
+                        <div class="flex-1 font-semibold text-xs tracking-wider uppercase">Title</div>
+                        <div class="flex-1 hidden md:block font-semibold text-xs tracking-wider uppercase">Album</div>
+                        <div class="flex-1 hidden lg:block font-semibold text-xs tracking-wider uppercase">Date Added</div>
+                        <div class="w-16 text-right pr-4"><i class="far fa-clock text-base"></i></div>
+                    </div>
+                    
+                    <!-- Tracks Container -->
+                    <div class="flex flex-col gap-1 pb-10" id="track-list">
+                        <!-- Tracks dynamically injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Audio Player -->
+    <div class="h-[90px] bg-[#181818] border-t border-[#282828] flex items-center justify-between px-2 md:px-4 z-50 fixed bottom-0 w-full select-none">
+        <!-- Hidden Audio Element -->
+        <audio id="audio-player" preload="metadata"></audio>
+
+        <!-- Mobile Progress Bar -->
+        <div class="md:hidden absolute top-0 left-0 w-full h-[2px] bg-[#4d4d4d]">
+            <div class="h-full bg-[#1DB954]" id="mobile-progress-fill" style="width: 0%;"></div>
+        </div>
+
+        <!-- Left: Track Info -->
+        <div class="w-1/2 md:w-[30%] flex items-center gap-3 min-w-0">
+            <img id="player-img" src="https://via.placeholder.com/56" class="w-12 h-12 md:w-14 md:h-14 rounded shadow-lg hidden object-cover" alt="Cover">
+            <div class="flex flex-col truncate min-w-0">
+                <a href="#" class="text-white text-xs md:text-sm font-semibold hover:underline truncate" id="player-title"></a>
+                <a href="#" class="text-gray-400 text-[10px] md:text-xs hover:underline hover:text-white truncate" id="player-artist"></a>
+            </div>
+            <button class="text-gray-400 hover:text-white ml-2 hidden sm:block shrink-0 transition" id="like-btn">
+                <i class="far fa-heart"></i>
+            </button>
+        </div>
+
+        <!-- Center: Playback Controls -->
+        <div class="w-1/2 md:flex-1 md:max-w-[722px] flex flex-col items-end md:items-center gap-2 justify-center pr-2 md:pr-0">
+            <div class="flex items-center gap-5 md:gap-6">
+                <button class="text-gray-400 hover:text-white transition hidden md:block" id="shuffle-btn" onclick="toggleShuffle()" title="Enable shuffle">
+                    <i class="fas fa-random text-sm"></i>
+                </button>
+                <button class="text-gray-400 hover:text-white transition" id="prev-btn" onclick="prevTrack()" title="Previous">
+                    <i class="fas fa-step-backward text-lg md:text-xl"></i>
+                </button>
+                <button class="bg-white text-black w-8 h-8 md:w-9 md:h-9 rounded-full flex items-center justify-center hover:scale-105 transition shrink-0" onclick="togglePlay()" id="play-btn" title="Play">
+                    <i class="fas fa-play ml-0.5 md:ml-1 text-sm md:text-base"></i>
+                </button>
+                <button class="text-gray-400 hover:text-white transition" id="next-btn" onclick="nextTrack()" title="Next">
+                    <i class="fas fa-step-forward text-lg md:text-xl"></i>
+                </button>
+                <button class="text-gray-400 hover:text-white transition hidden md:block" id="repeat-btn" onclick="toggleRepeat()" title="Enable repeat">
+                    <i class="fas fa-redo text-sm"></i>
+                </button>
+            </div>
+            <!-- Progress Bar (Desktop) -->
+            <div class="hidden md:flex items-center gap-2 text-xs text-gray-400 w-full max-w-md font-medium">
+                <span id="current-time" class="w-10 text-right">0:00</span>
+                <div class="relative w-full h-1 group cursor-pointer bg-[#4d4d4d] rounded-full flex items-center" id="progress-container">
+                    <div class="absolute h-full bg-white group-hover:bg-[#1DB954] rounded-full transition-colors" id="progress-fill" style="width: 0%;"></div>
+                    <div class="absolute h-3 w-3 bg-white rounded-full opacity-0 group-hover:opacity-100 shadow -ml-1.5" id="progress-thumb" style="left: 0%;"></div>
+                </div>
+                <span id="total-time" class="w-10 text-left">0:00</span>
+            </div>
+        </div>
+
+        <!-- Right: Volume & Extra Controls -->
+        <div class="w-[30%] flex justify-end items-center gap-4 text-gray-400 hidden md:flex min-w-[180px]">
+            <button class="hover:text-white transition"><i class="fas fa-microphone-alt text-sm"></i></button>
+            <button class="hover:text-white transition"><i class="fas fa-list text-sm"></i></button>
+            <button class="hover:text-white transition"><i class="fas fa-desktop text-sm"></i></button>
+            
+            <div class="flex items-center gap-2 w-24 group">
+                <button class="hover:text-white transition" id="mute-btn"><i class="fas fa-volume-up text-sm" id="volume-icon"></i></button>
+                <div class="relative w-full h-1 cursor-pointer bg-[#4d4d4d] rounded-full flex items-center" id="volume-container">
+                    <div class="absolute h-full bg-white group-hover:bg-[#1DB954] rounded-full transition-colors" id="volume-fill" style="width: 100%;"></div>
+                    <div class="absolute h-3 w-3 bg-white rounded-full opacity-0 group-hover:opacity-100 shadow -ml-1.5" id="volume-thumb" style="left: 100%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        const CLIENT_ID = '56d30c95'; // Public Jamendo API key for seamless testing
+        const API_BASE = 'https://api.jamendo.com/v3.0';
+
+        const state = {
+            tracks: [],          // Displayed tracks
+            queue: [],           // Currently active playback queue
+            currentTrackIndex: -1, 
+            isPlaying: false,
+            isShuffled: false,
+            isRepeating: false,
+            volume: 1,
+            prevVolume: 1,
+            currentTitle: 'Trending Now'
+        };
+
+        const elements = {
+            audio: document.getElementById('audio-player'),
+            playBtn: document.getElementById('play-btn'),
+            currentTime: document.getElementById('current-time'),
+            totalTime: document.getElementById('total-time'),
+            trackList: document.getElementById('track-list'),
+            progressBar: document.getElementById('progress-container'),
+            progressFill: document.getElementById('progress-fill'),
+            progressThumb: document.getElementById('progress-thumb'),
+            mobileProgress: document.getElementById('mobile-progress-fill'),
+            volumeContainer: document.getElementById('volume-container'),
+            volumeFill: document.getElementById('volume-fill'),
+            volumeThumb: document.getElementById('volume-thumb'),
+            volumeIcon: document.getElementById('volume-icon')
+        };
+
+        const gradients = [
+            'from-indigo-900/60', 'from-blue-900/60', 'from-green-900/60', 
+            'from-red-900/60', 'from-purple-900/60', 'from-pink-900/60', 'from-yellow-900/60'
+        ];
+
+        window.onload = () => {
+            elements.audio.volume = 1;
+            setVolumeUI(1);
+            loadTrending();
+        };
+
+        /* ======================== API & RENDERING ======================== */
+        
+        async function fetchTracks(endpoint) {
+            try {
+                const res = await fetch(endpoint);
+                if (!res.ok) throw new Error('API limits reached or network error');
+                const data = await res.json();
+                return data.results || [];
+            } catch (e) {
+                console.error("Failed to fetch tracks:", e);
+                return [];
+            }
+        }
+
+        async function loadTrending() {
+            showLoading();
+            setRandomGradient();
+            const url = `${API_BASE}/tracks/?client_id=${CLIENT_ID}&format=json&limit=50&boost=listens_month&hasaudio=true`;
+            const tracks = await fetchTracks(url);
+            state.tracks = tracks;
+            state.currentTitle = "Trending Now";
+            renderTrackList(tracks, state.currentTitle);
+        }
+
+        async function searchTracks(query) {
+            showLoading();
+            setRandomGradient();
+            const url = `${API_BASE}/tracks/?client_id=${CLIENT_ID}&format=json&limit=50&search=${encodeURIComponent(query)}&hasaudio=true`;
+            const tracks = await fetchTracks(url);
+            state.tracks = tracks;
+            state.currentTitle = `Search Results for "${query}"`;
+            renderTrackList(tracks, state.currentTitle);
+        }
+
+        function showLoading() {
+            elements.trackList.innerHTML = `
+                <div class="flex justify-center items-center w-full py-20">
+                    <i class="fas fa-circle-notch fa-spin fa-3x text-[#1DB954]"></i>
+                </div>`;
+        }
+
+        function setRandomGradient() {
+            const bg = document.getElementById('bg-gradient');
+            gradients.forEach(g => bg.classList.remove(g));
+            bg.classList.add(gradients[Math.floor(Math.random() * gradients.length)]);
+        }
+
+        function renderTrackList(tracks, title) {
+            document.getElementById('list-title').textContent = title;
+            const container = elements.trackList;
+            
+            const isPlayingQueue = JSON.stringify(state.tracks.map(t=>t.id)) === JSON.stringify(state.queue.map(t=>t.id));
+
+            if (tracks.length === 0) {
+                container.innerHTML = `
+                    <div class="text-gray-400 mt-10 text-center w-full py-10">
+                        <i class="fas fa-search fa-3x mb-4 text-[#2a2a2a]"></i>
+                        <h3 class="text-xl text-white font-bold mb-2">No results found for "${document.getElementById('search-input').value}"</h3>
+                        <p>Please make sure your words are spelled correctly or use less or different keywords.</p>
+                    </div>`;
+                return;
+            }
+
+            let html = '';
+            tracks.forEach((track, index) => {
+                const dur = formatTime(track.duration);
+                const d = new Date(track.releasedate || Date.now());
+                const dateAdded = d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+                
+                const isCurrent = isPlayingQueue && state.currentTrackIndex === index;
+                
+                const playIcon = isCurrent && state.isPlaying 
+                    ? `<div class="w-10 flex justify-center items-center"><img src="https://open.spotifycdn.com/cdn/images/equaliser-animated-green.f93a2ef4.gif" class="w-[14px] h-[14px]" /></div>` 
+                    : (isCurrent 
+                        ? `<div class="w-10 text-center text-[#1DB954]"><i class="fas fa-volume-up"></i></div>`
+                        : `<div class="w-10 text-center group-hover:hidden">${index + 1}</div>
+                           <div class="w-10 text-center hidden group-hover:block text-white"><i class="fas fa-play"></i></div>`);
+
+                html += `
+                    <div class="group flex items-center py-2 px-2 sm:px-4 rounded-md hover:bg-[#2a2a2a] transition cursor-pointer select-none ${isCurrent ? 'bg-[#2a2a2a]' : ''}" onclick="playTrackFromList(${index})">
+                        <div class="hidden sm:block"> ${playIcon} </div>
+                        <div class="flex-1 flex items-center gap-3 sm:gap-4 truncate">
+                            <img src="${track.image}" class="w-10 h-10 object-cover rounded shadow" alt="cover">
+                            <div class="truncate flex flex-col justify-center">
+                                <span class="text-base truncate ${isCurrent ? 'text-[#1DB954]' : 'text-white'}">${track.name}</span>
+                                <span class="text-gray-400 text-sm truncate hover:underline hover:text-white">${track.artist_name}</span>
+                            </div>
+                        </div>
+                        <div class="flex-1 hidden md:block text-gray-400 text-sm truncate hover:underline hover:text-white">
+                            ${track.album_name || track.name}
+                        </div>
+                        <div class="flex-1 hidden lg:block text-gray-400 text-sm truncate">
+                            ${dateAdded}
+                        </div>
+                        <div class="w-auto sm:w-16 text-right pr-2 sm:pr-4 text-gray-400 text-sm flex items-center justify-end gap-4">
+                            <button class="hidden group-hover:block hover:text-white transition"><i class="far fa-heart text-base"></i></button>
+                            <span>${dur}</span>
+                            <button class="hidden group-hover:block hover:text-white transition"><i class="fas fa-ellipsis-h text-base"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        /* ======================== PLAYER CONTROLS ======================== */
+
+        function playTrackFromList(index) {
+            state.queue = [...state.tracks];
+            playTrackFromQueue(index);
+        }
+
+        function playTrackFromQueue(index) {
+            if (index < 0 || index >= state.queue.length) return;
+            
+            state.currentTrackIndex = index;
+            const track = state.queue[index];
+            
+            elements.audio.src = track.audio;
+            const playPromise = elements.audio.play();
+            
+            if (playPromise !== undefined) {
+                playPromise.catch(e => console.log("Playback required interaction:", e));
+            }
+            
+            updatePlayerUI(track);
+        }
+
+        function togglePlay() {
+            if (state.queue.length === 0) {
+                if (state.tracks.length > 0) playTrackFromList(0);
+                return;
+            }
+            
+            if (state.isPlaying) elements.audio.pause();
+            else elements.audio.play();
+        }
+
+        function nextTrack() {
+            if (state.queue.length === 0) return;
+            
+            let nextIndex = state.currentTrackIndex + 1;
+            if (state.isShuffled) {
+                nextIndex = Math.floor(Math.random() * state.queue.length);
+            } else if (nextIndex >= state.queue.length) {
+                nextIndex = 0; 
+            }
+            playTrackFromQueue(nextIndex);
+        }
+
+        function prevTrack() {
+            if (state.queue.length === 0) return;
+            
+            if (elements.audio.currentTime > 3) {
+                elements.audio.currentTime = 0;
+                return;
+            }
+            
+            let prevIndex = state.currentTrackIndex - 1;
+            if (prevIndex < 0) prevIndex = state.queue.length - 1;
+            playTrackFromQueue(prevIndex);
+        }
+
+        function toggleShuffle() {
+            state.isShuffled = !state.isShuffled;
+            const btn = document.getElementById('shuffle-btn');
+            btn.classList.toggle('text-[#1DB954]', state.isShuffled);
+            btn.classList.toggle('text-gray-400', !state.isShuffled);
+        }
+
+        function toggleRepeat() {
+            state.isRepeating = !state.isRepeating;
+            const btn = document.getElementById('repeat-btn');
+            btn.classList.toggle('text-[#1DB954]', state.isRepeating);
+            btn.classList.toggle('text-gray-400', !state.isRepeating);
+        }
+
+        function updatePlayerUI(track) {
+            const img = document.getElementById('player-img');
+            img.src = track.image;
+            img.classList.remove('hidden');
+            
+            document.getElementById('player-title').textContent = track.name;
+            document.getElementById('player-artist').textContent = track.artist_name;
+            
+            // Media Session API for Keyboard/OS level media controls
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: track.name,
+                    artist: track.artist_name,
+                    artwork: [{ src: track.image, sizes: '300x300', type: 'image/jpeg' }]
+                });
+            }
+        }
+
+        /* ======================== EVENT LISTENERS ======================== */
+
+        elements.audio.addEventListener('play', () => {
+            state.isPlaying = true;
+            elements.playBtn.innerHTML = '<i class="fas fa-pause ml-0.5 md:ml-0 text-sm md:text-base"></i>';
+            renderTrackList(state.tracks, state.currentTitle);
+        });
+
+        elements.audio.addEventListener('pause', () => {
+            state.isPlaying = false;
+            elements.playBtn.innerHTML = '<i class="fas fa-play ml-0.5 md:ml-1 text-sm md:text-base"></i>';
+            renderTrackList(state.tracks, state.currentTitle);
+        });
+
+        elements.audio.addEventListener('ended', () => {
+            if (state.isRepeating) {
+                elements.audio.currentTime = 0;
+                elements.audio.play();
+            } else {
+                nextTrack();
+            }
+        });
+
+        elements.audio.addEventListener('timeupdate', () => {
+            if (!isSeekDragging && elements.audio.duration) {
+                const current = elements.audio.currentTime;
+                const duration = elements.audio.duration;
+                const percent = (current / duration) * 100;
+                
+                elements.currentTime.textContent = formatTime(current);
+                elements.totalTime.textContent = formatTime(duration);
+                
+                elements.progressFill.style.width = `${percent}%`;
+                elements.progressThumb.style.left = `${percent}%`;
+                elements.mobileProgress.style.width = `${percent}%`;
+            }
+        });
+
+        elements.audio.addEventListener('loadedmetadata', () => {
+            elements.totalTime.textContent = formatTime(elements.audio.duration);
+        });
+
+        // Search Input Debouncing
+        let searchTimeout;
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            const query = e.target.value;
+            if (query.trim() === '') {
+                loadTrending();
+                return;
+            }
+            searchTimeout = setTimeout(() => {
+                searchTracks(query);
+            }, 500);
+        });
+
+        function goHome() {
+            document.getElementById('search-input').value = '';
+            loadTrending();
+        }
+
+        // Header scroll effect
+        const mainScroll = document.getElementById('main-scroll');
+        const topHeader = document.getElementById('top-header');
+        mainScroll.addEventListener('scroll', () => {
+            const opacity = Math.min(mainScroll.scrollTop / 100, 1);
+            topHeader.style.backgroundColor = `rgba(18, 18, 18, ${opacity})`;
+        });
+
+        // Spacebar Play/Pause
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
+                e.preventDefault();
+                togglePlay();
+            }
+        });
+
+        /* ======================== SEEK & VOLUME DRAGGING ======================== */
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "0:00";
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        // Seek Bar
+        let isSeekDragging = false;
+        function setSeek(e) {
+            const rect = elements.progressBar.getBoundingClientRect();
+            let percent = (e.clientX - rect.left) / rect.width;
+            percent = Math.max(0, Math.min(1, percent));
+            
+            elements.progressFill.style.width = `${percent * 100}%`;
+            elements.progressThumb.style.left = `${percent * 100}%`;
+            elements.mobileProgress.style.width = `${percent * 100}%`;
+
+            if (elements.audio.duration) {
+                elements.audio.currentTime = percent * elements.audio.duration;
+            }
+        }
+        
+        elements.progressBar.addEventListener('mousedown', (e) => { isSeekDragging = true; setSeek(e); });
+        window.addEventListener('mousemove', (e) => { if (isSeekDragging) setSeek(e); });
+        window.addEventListener('mouseup', () => { isSeekDragging = false; });
+
+        // Volume Bar
+        let isVolDragging = false;
+        function setVolumeUI(vol) {
+            const percent = vol * 100;
+            elements.volumeFill.style.width = `${percent}%`;
+            elements.volumeThumb.style.left = `${percent}%`;
+            
+            if (vol === 0) elements.volumeIcon.className = 'fas fa-volume-mute text-sm';
+            else if (vol < 0.5) elements.volumeIcon.className = 'fas fa-volume-down text-sm';
+            else elements.volumeIcon.className = 'fas fa-volume-up text-sm';
+        }
+
+        function setVolume(e) {
+            const rect = elements.volumeContainer.getBoundingClientRect();
+            let percent = (e.clientX - rect.left) / rect.width;
+            percent = Math.max(0, Math.min(1, percent));
+            elements.audio.volume = percent;
+            state.volume = percent;
+            setVolumeUI(percent);
+        }
+
+        elements.volumeContainer.addEventListener('mousedown', (e) => { isVolDragging = true; setVolume(e); });
+        window.addEventListener('mousemove', (e) => { if (isVolDragging) setVolume(e); });
+        window.addEventListener('mouseup', () => { isVolDragging = false; });
+
+        document.getElementById('mute-btn').addEventListener('click', () => {
+            if (elements.audio.volume > 0) {
+                state.prevVolume = elements.audio.volume;
+                elements.audio.volume = 0;
+                setVolumeUI(0);
+            } else {
+                const newVol = state.prevVolume || 1;
+                elements.audio.volume = newVol;
+                setVolumeUI(newVol);
+            }
+        });
+
+        // Media Session OS Integrations
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.setActionHandler('play', togglePlay);
+            navigator.mediaSession.setActionHandler('pause', togglePlay);
+            navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
+            navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
+        }
+    </script>
+</body>
+</html>
